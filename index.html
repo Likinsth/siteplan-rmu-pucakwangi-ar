@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR Site Plan 3D — Kompleks Gudang, Bed Dryer &amp; RMU Pucakwangi</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: rgba(15, 23, 42, 0.86);
+      --surface-solid: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 75%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    model-viewer {
+      width: 100%; height: 100%;
+      --poster-color: #0f172a;
+      --progress-bar-color: #0ea5e9;
+      --progress-bar-height: 4px;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .brand-card {
+      pointer-events: auto;
+      background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 14px; max-width: 72%;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; gap: 8px; pointer-events: auto; }
+    .icon-btn {
+      background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; height: 42px; padding: 0 12px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Mode & Scale Controls (Bottom Dock) */
+    .dock {
+      position: fixed; bottom: 14px; left: 12px; right: 12px; z-index: 20;
+      display: flex; flex-direction: column; gap: 8px; align-items: center;
+      pointer-events: none;
+    }
+    .pill-row {
+      pointer-events: auto;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 5px;
+      max-width: 100%;
+    }
+    .pill {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 10px;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .pill.active { background: var(--accent); color: #ffffff; }
+    .cam-row {
+      pointer-events: auto;
+      display: flex; gap: 6px; overflow-x: auto; max-width: 100%;
+      padding: 2px 4px;
+    }
+    .cam-btn {
+      white-space: nowrap;
+      background: var(--surface); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); color: #e2e8f0;
+      font-size: 11px; font-weight: 600; padding: 6px 11px; border-radius: 999px;
+      cursor: pointer;
+    }
+    .cam-btn:hover { border-color: var(--accent); color: #fff; }
+
+    /* Native AR Launch Button */
+    #ar-launch-btn {
+      position: fixed; bottom: 118px; left: 50%; transform: translateX(-50%);
+      z-index: 25;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px; padding: 13px 22px;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.01em;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.45);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    #ar-launch-btn:active { transform: translateX(-50%) scale(0.97); }
+    .ar-badge {
+      font-size: 10px; font-weight: 700; background: rgba(255,255,255,0.2);
+      padding: 2px 7px; border-radius: 999px;
+    }
+
+    /* Loading Status */
+    .loading-pill {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 22; background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; color: #e2e8f0;
+      display: flex; align-items: center; gap: 8px; transition: opacity 0.25s;
+    }
+    .loading-pill.hidden { opacity: 0; pointer-events: none; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* Modal (Info & QR) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 440px; max-height: 86vh; overflow-y: auto;
+      padding: 18px; color: var(--text);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h2 { font-size: 16px; font-weight: 700; }
+    .close-btn {
+      background: var(--surface-solid); border: 1px solid var(--border); color: var(--text);
+      width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px;
+    }
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .spec-item {
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px;
+    }
+    .spec-k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .spec-v { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .ar-guide {
+      font-size: 12px; line-height: 1.55; color: #cbd5e1;
+      background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.28);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .ar-guide li { margin-left: 16px; margin-top: 4px; }
+    .qr-wrap { text-align: center; padding: 8px 0; }
+    .qr-wrap img { width: 220px; height: 220px; border-radius: 12px; background: #fff; padding: 10px; }
+    .url-box {
+      margin-top: 10px; font-size: 11px; color: #93c5fd; word-break: break-all;
+      background: var(--surface-solid); padding: 8px 10px; border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand-card">
+      <div class="brand-title">Site Plan 3D AR — Kompleks RMU &amp; Bed Dryer</div>
+      <div class="brand-sub">Luas 951,02 m² · Peil +53,15 m dpl · B1–B4 + Kantor</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-info" type="button">Spek</button>
+      <button class="icon-btn" id="btn-qr" type="button">QR HP</button>
+    </div>
+  </header>
+
+  <div class="loading-pill" id="loading-pill">
+    <span class="dot"></span>
+    <span id="loading-text">Memuat model 3D Site Plan...</span>
+  </div>
+
+  <model-viewer
+    id="viewer"
+    src="./models/siteplan_eksterior.glb"
+    ios-src="./models/siteplan_eksterior.usdz"
+    poster="./poster.png"
+    alt="Model 3D Site Plan Kompleks Gudang, Bed Dryer 5x12m, RMU Padi Modern, dan Kantor"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-placement="floor"
+    ar-scale="auto"
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="0.85"
+    shadow-softness="0.7"
+    exposure="1.05"
+    environment-image="neutral"
+    camera-orbit="38deg 62deg 115%"
+    min-camera-orbit="auto 12deg auto"
+    max-camera-orbit="auto 88deg auto"
+    field-of-view="38deg"
+    interaction-prompt="auto"
+  >
+    <button slot="ar-button" id="ar-launch-btn" type="button">
+      <span>Buka di AR (Kamera HP)</span>
+      <span class="ar-badge">Android &amp; iOS</span>
+    </button>
+  </model-viewer>
+
+  <div class="dock">
+    <div class="cam-row">
+      <button class="cam-btn" data-orbit="38deg 62deg 115%">Perspektif Utama</button>
+      <button class="cam-btn" data-orbit="0deg 12deg 118%">Tampak Atas (Denah)</button>
+      <button class="cam-btn" data-orbit="-52deg 74deg 95%">Fasad Kantor &amp; Gerbang</button>
+      <button class="cam-btn" data-orbit="132deg 68deg 105%">Talud Kritis &amp; B2 RMU</button>
+      <button class="cam-btn" data-orbit="-130deg 65deg 98%">Ruang Mesin B4</button>
+    </div>
+    <div class="pill-row">
+      <button class="pill active" id="mode-ext" type="button">Site Plan Eksterior</button>
+      <button class="pill" id="mode-cut" type="button">Potongan Atap (Interior)</button>
+      <button class="pill" id="scale-table" type="button" title="Mode skala meja 1:100 di WebXR">Skala Meja 1:100</button>
+      <button class="pill active" id="scale-real" type="button" title="Skala asli 1:1 (pinch zoom bebas)">Skala Auto/1:1</button>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div class="modal-backdrop" id="modal-info">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Spesifikasi Site Plan AR</h2>
+        <button class="close-btn" data-close="modal-info">&times;</button>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-item"><div class="spec-k">Luas Tapak</div><div class="spec-v">951,02 m²</div></div>
+        <div class="spec-item"><div class="spec-k">Elevasi Peil</div><div class="spec-v">+53,15 m (+30 cm)</div></div>
+        <div class="spec-item"><div class="spec-k">B1 Gedung Utama</div><div class="spec-v">12,5 × 24 m (H 6 m)</div></div>
+        <div class="spec-item"><div class="spec-k">B2 Gedung RMU</div><div class="spec-v">11,5 × 11 m (H 9 m)</div></div>
+        <div class="spec-item"><div class="spec-k">B3 Kantor &amp; Kamar</div><div class="spec-v">Teras + 2 Ruang AC</div></div>
+        <div class="spec-item"><div class="spec-k">B4 Ruang Mesin</div><div class="spec-v">4 × 5 m (L300 + 4 Blower)</div></div>
+      </div>
+      <div class="ar-guide">
+        <strong>Cara Membuka AR di HP:</strong>
+        <ul>
+          <li><strong>Android (Chrome):</strong> Tekan tombol biru <em>"Buka di AR (Kamera HP)"</em> → arahkan kamera ke lantai atau meja rata → ketuk layar untuk menaruh site plan. Cubit 2 jari untuk ubah skala, geser 2 jari untuk memutar.</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Tekan <em>"Buka di AR (Kamera HP)"</em> → otomatis membuka <strong>AR Quick Look (USDZ)</strong>.</li>
+          <li><strong>Potongan Atap:</strong> Pilih tab <em>"Potongan Atap (Interior)"</em> untuk mengintip tata letak RMU B2, Kantor/Kamar Tidur, dan utilitas di dalam gedung saat mode AR!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="modal-qr">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Scan QR di Kamera HP</h2>
+        <button class="close-btn" data-close="modal-qr">&times;</button>
+      </div>
+      <div class="qr-wrap">
+        <img id="qr-img" src="./qr_ar_siteplan.png" alt="QR Code AR Site Plan" />
+        <p style="font-size:12px; color:#cbd5e1; margin-top:8px;">Arahkan kamera HP Android / iPhone ke QR ini untuk membuka tampilan 3D &amp; Augmented Reality langsung tanpa install aplikasi.</p>
+        <div class="url-box" id="live-url"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const viewer = document.getElementById("viewer");
+    const loadingPill = document.getElementById("loading-pill");
+    const loadingText = document.getElementById("loading-text");
+    const modeExt = document.getElementById("mode-ext");
+    const modeCut = document.getElementById("mode-cut");
+    const scaleTable = document.getElementById("scale-table");
+    const scaleReal = document.getElementById("scale-real");
+
+    viewer.addEventListener("progress", (ev) => {
+      const pct = Math.round((ev.detail.totalProgress || 0) * 100);
+      if (pct < 100) {
+        loadingPill.classList.remove("hidden");
+        loadingText.textContent = `Memuat model 3D Site Plan (${pct}%)...`;
+      }
+    });
+    viewer.addEventListener("load", () => {
+      loadingPill.classList.add("hidden");
+    });
+
+    function switchModel(glb, usdz, activeBtn, inactiveBtn, label) {
+      activeBtn.classList.add("active");
+      inactiveBtn.classList.remove("active");
+      loadingPill.classList.remove("hidden");
+      loadingText.textContent = `Memuat ${label}...`;
+      viewer.setAttribute("src", glb);
+      viewer.setAttribute("ios-src", usdz);
+    }
+
+    modeExt.addEventListener("click", () => {
+      switchModel("./models/siteplan_eksterior.glb", "./models/siteplan_eksterior.usdz", modeExt, modeCut, "Site Plan Eksterior");
+    });
+    modeCut.addEventListener("click", () => {
+      switchModel("./models/siteplan_interior_cutaway.glb", "./models/siteplan_interior_cutaway.usdz", modeCut, modeExt, "Potongan Atap (Interior)");
+    });
+
+    scaleTable.addEventListener("click", () => {
+      scaleTable.classList.add("active");
+      scaleReal.classList.remove("active");
+      viewer.setAttribute("scale", "0.015 0.015 0.015");
+      viewer.setAttribute("ar-scale", "fixed");
+    });
+    scaleReal.addEventListener("click", () => {
+      scaleReal.classList.add("active");
+      scaleTable.classList.remove("active");
+      viewer.setAttribute("scale", "1 1 1");
+      viewer.setAttribute("ar-scale", "auto");
+    });
+
+    document.querySelectorAll(".cam-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        viewer.cameraOrbit = btn.dataset.orbit;
+        viewer.jumpCameraToGoal();
+      });
+    });
+
+    document.getElementById("btn-info").addEventListener("click", () => {
+      document.getElementById("modal-info").classList.add("open");
+    });
+    document.getElementById("btn-qr").addEventListener("click", () => {
+      document.getElementById("live-url").textContent = window.location.href;
+      document.getElementById("modal-qr").classList.add("open");
+    });
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd) bd.classList.remove("open");
+      });
+    });
+  </script>
+</body>
+</html>
